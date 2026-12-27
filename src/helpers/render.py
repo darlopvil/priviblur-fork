@@ -4,6 +4,18 @@ from typing import Optional, Dict, Any
 import sanic
 import sanic_ext
 
+ERROR_TEMPLATES = ("misc/msg_error", "misc/generic_error")
+
+
+def render_plain_error(context: Dict[str, Any], status: int):
+    """Renders the context of an error page as plain text, for feed readers"""
+    if exception_name := context.get("exception_name"):
+        lines = [exception_name, context.get("exception_message")]
+    else:
+        lines = [context.get("error_heading"), context.get("error_description")]
+
+    return sanic.text("\n".join(line for line in lines if line) + "\n", status=status)
+
 
 # Wrapper around sanic_ext.render
 async def render_template(template: str = "", context: Optional[Dict[str, Any]] = None, **kwargs):
@@ -20,6 +32,12 @@ async def render_template(template: str = "", context: Optional[Dict[str, Any]] 
     # request.route check only guards the first one. Parenthesised because
     # "a and b or c" reads ambiguously. See issue #22.
     if (request.route and hasattr(request.route.ctx, "rss")) or hasattr(request.ctx, "rss"):
+        # The error pages have no RSS version, and some RSS routes force their
+        # own template. Either way the error handler crashed in here and Sanic
+        # answered a bare 500, hiding the real status. See issue #29.
+        if template in ERROR_TEMPLATES:
+            return render_plain_error(jinja_context, status=kwargs.get("status", 500))
+
         template = getattr(request.route.ctx, "template", None) or template
         template = f"rss/{template}.xml"
         kwargs["content_type"] = "application/rss+xml"
