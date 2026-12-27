@@ -62,12 +62,23 @@ class TumblrAPI:
     #
     #     aiohttp default UA  -> 403, nginx HTML error page
     #     Python-urllib/3.x   -> 200
-    #     this Firefox UA     -> 200
+    #     Firefox 136 UA      -> 200
+    #
+    # The version matters too. Since 2026-12-27 the edge answers older Firefox
+    # versions with a 403 JavaScript challenge ("Checking your browser...").
+    # Measured again, same machine, same IP, same minute:
+    #
+    #     Firefox 136 UA      -> 403, JavaScript challenge
+    #     Firefox 153 UA      -> 403, JavaScript challenge
+    #     Firefox 162 UA      -> 200
+    #
+    # If every page starts failing with a non-JSON 403, bump this to the
+    # current Firefox release first.
     #
     # Exposed as its own constant so other clients (the media proxies in
     # server.py) can reuse it without reaching into DEFAULT_HEADERS, which
     # also carries the authorization token. See issue #2.
-    USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:136.0) Gecko/20100101 Firefox/136.0"
+    USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0"
 
     # Public bearer token belonging to Tumblr's own web client. It is not a
     # private credential: it is identical for everyone and can be read straight
