@@ -72,8 +72,9 @@ class TumblrAPI:
     #     Firefox 153 UA      -> 403, JavaScript challenge
     #     Firefox 162 UA      -> 200
     #
-    # If every page starts failing with a non-JSON 403, bump this to the
-    # current Firefox release first.
+    # If every page starts failing with a non-JSON 403, try the current Firefox
+    # release first. The user_agent option in the config overrides this value
+    # without rebuilding. See issues #28 and #30.
     #
     # Exposed as its own constant so other clients (the media proxies in
     # server.py) can reuse it without reaching into DEFAULT_HEADERS, which
@@ -107,6 +108,7 @@ class TumblrAPI:
         main_request_timeout=10,
         json_loads=json.loads,
         authorization_token=None,
+        user_agent=None,
     ):
         """Creates a Tumblr API instance with the given client. Automatically creates a client obj if not given.
 
@@ -116,14 +118,19 @@ class TumblrAPI:
 
         authorization_token overrides the bearer token, with or without the
         "Bearer " prefix. Falls back to DEFAULT_AUTHORIZATION_TOKEN.
+
+        user_agent overrides the browser user agent. Falls back to USER_AGENT.
         """
         if not client:
             if not isinstance(main_request_timeout, aiohttp.ClientTimeout):
                 main_request_timeout = aiohttp.ClientTimeout(total=main_request_timeout)
 
-            # A copy, so overriding the token never mutates the class attribute
-            # shared by every instance
+            # A copy, so the overrides never mutate the class attribute shared
+            # by every instance
             headers = dict(cls.DEFAULT_HEADERS)
+
+            if user_agent:
+                headers["user-agent"] = user_agent
 
             if authorization_token:
                 if authorization_token.startswith("Bearer "):

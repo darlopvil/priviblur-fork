@@ -97,6 +97,7 @@ HTTP/2 no es alternativa: Tumblr negocia h2 y acto seguido resetea el stream con
 | Opción | Qué hace |
 |---|---|
 | `authorization_token` | Sobreescribe el bearer de Tumblr sin recompilar |
+| `user_agent` | Sobreescribe el user-agent con el que se habla con Tumblr, que rechaza los Firefox antiguos |
 | `allow_external_embeds` | Renderiza los reproductores embebidos como iframes reales |
 | `main_connect_timeout` y afines | Separa los timeouts de conexión y lectura |
 | `connect_timeout` (caché) | Evita pagar 5 s por petición cuando la caché está caída |

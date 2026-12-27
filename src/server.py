@@ -73,15 +73,19 @@ async def initialize(app):
         sock_read=priviblur_backend.image_read_timeout,
     )
 
+    # Shared by the API, media and at.tumblr.com clients
+    user_agent = priviblur_backend.user_agent or priviblur_extractor.TumblrAPI.USER_AGENT
+
     app.ctx.TumblrAPI = await priviblur_extractor.TumblrAPI.create(
         main_request_timeout=main_timeout,
         json_loads=orjson.loads,
         authorization_token=priviblur_backend.authorization_token,
+        user_agent=user_agent,
     )
 
     media_request_headers = {
         # See TumblrAPI.USER_AGENT: mandatory, not cosmetic (issue #2)
-        "user-agent": priviblur_extractor.TumblrAPI.USER_AGENT,
+        "user-agent": user_agent,
         "accept-encoding": "gzip, deflate",
         "accept": "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
         "accept-language": "en-US,en;q=0.5",
@@ -120,7 +124,7 @@ async def initialize(app):
 
     app.ctx.TumblrAtClient = aiohttp.ClientSession(
         "https://at.tumblr.com",
-        headers={"user-agent": priviblur_extractor.TumblrAPI.USER_AGENT},
+        headers={"user-agent": user_agent},
         timeout=main_timeout,
     )
 

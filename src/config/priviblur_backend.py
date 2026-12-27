@@ -19,6 +19,9 @@ class PriviblurBackendConfig(NamedTuple):
         authorization_token: Overrides the bearer token sent to Tumblr's API.
             Unset means using TumblrAPI.DEFAULT_AUTHORIZATION_TOKEN.
 
+        user_agent: Overrides the user agent sent to Tumblr by every client.
+            Unset means using TumblrAPI.USER_AGENT.
+
         allow_external_embeds: Renders embedded players (YouTube, Spotify,
             Vimeo...) as real iframes instead of a link card.
 
@@ -52,6 +55,7 @@ class PriviblurBackendConfig(NamedTuple):
     image_read_timeout: Optional[int] = None
 
     authorization_token: Optional[str] = None
+    user_agent: Optional[str] = None
 
     allow_external_embeds: bool = False
 
